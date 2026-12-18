@@ -35,6 +35,12 @@ def ingreso_de(perfil, mes=None):
     return perfil.get("ingreso_por_mes", {}).get(mes, perfil["ingreso_mensual"]) if mes else perfil["ingreso_mensual"]
 
 
+def fijos_de(perfil, mes=None):
+    """Gastos fijos del mes, aplicando ajustes puntuales (ajustes_por_mes[mes].gastos_fijos = {nombre: monto})."""
+    aj = perfil.get("ajustes_por_mes", {}).get(mes, {}).get("gastos_fijos", {}) if mes else {}
+    return [dict(g, monto=aj.get(g["nombre"], g["monto"])) for g in perfil.get("gastos_fijos", [])]
+
+
 def vmax(v):
     return v["max"] if isinstance(v, dict) else v
 
@@ -89,7 +95,7 @@ class Topes:
 def resumen(perfil, gastos, mes):
     mon = perfil.get("moneda", "")
     ingreso = ingreso_de(perfil, mes)
-    fijos_plan = sum(g["monto"] for g in perfil.get("gastos_fijos", []))
+    fijos_plan = sum(g["monto"] for g in fijos_de(perfil, mes))
     pres = perfil.get("presupuesto_variable", {})
     delmes = sorted((g for g in gastos if g["fecha"].startswith(mes)), key=lambda g: g["fecha"])
     if not delmes:
@@ -206,7 +212,8 @@ def flujo(perfil, mes=None):
     """Caja del mes: ingreso - fijos - deuda de tarjetas - variables - ahorro (escenario holgado y ajustado)."""
     mon = perfil.get("moneda", "")
     ing = ingreso_de(perfil, mes)
-    fijos = sum(g["monto"] for g in perfil.get("gastos_fijos", []))
+    lista_fijos = fijos_de(perfil, mes)
+    fijos = sum(g["monto"] for g in lista_fijos)
     deudas = perfil.get("deuda_tarjetas_proximo_mes", [])
     conocida = sum(d["monto"] for d in deudas if d.get("monto") is not None)
     faltan = [d["tarjeta"] for d in deudas if d.get("monto") is None]
@@ -216,7 +223,7 @@ def flujo(perfil, mes=None):
     a_min, a_max = vmin(ah), vmax(ah)
     print(f"== Flujo de caja {mes or 'mensual'} ==")
     print(f"Ingreso:                    {fmt(ing, mon)}")
-    for g in perfil.get("gastos_fijos", []):
+    for g in lista_fijos:
         print(f"  fijo  {g['nombre']:<24}{fmt(g['monto'], mon):>16}")
     print(f"Fijos ({fijos/ing:.0%}):             {fmt(fijos, mon)}")
     for d in deudas:
