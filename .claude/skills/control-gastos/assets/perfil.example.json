@@ -1,0 +1,44 @@
+{
+  "moneda": "CLP",
+  "ingreso_mensual": 1500000,
+  "meta_ahorro_pct": 20,
+  "gastos_fijos": [
+    {"nombre": "Arriendo", "monto": 500000, "dia_pago": 5, "categoria": "vivienda", "pagable_con_tarjeta": false},
+    {"nombre": "Internet", "monto": 25000, "dia_pago": 10, "categoria": "servicios", "pagable_con_tarjeta": true},
+    {"nombre": "Streaming", "monto": 12000, "dia_pago": 15, "categoria": "suscripciones", "pagable_con_tarjeta": true}
+  ],
+  "presupuesto_variable": {
+    "supermercado": 250000,
+    "restaurantes": 80000,
+    "transporte": 60000,
+    "bencina": 70000,
+    "salud": 40000,
+    "ocio": 60000
+  },
+  "tarjetas": [
+    {
+      "nombre": "Visa Ejemplo",
+      "dia_cierre": 20,
+      "dia_vencimiento": 5,
+      "limite": 2000000,
+      "costo_anual": 0,
+      "tope_total_mensual": 30000,
+      "cashback": {
+        "supermercado": {"tasa": 0.05, "tope_mensual": 15000},
+        "restaurantes": {"tasa": 0.03, "tope_mensual": 10000},
+        "default": {"tasa": 0.005, "tope_mensual": 10000}
+      }
+    },
+    {
+      "nombre": "Mastercard Ejemplo",
+      "dia_cierre": 5,
+      "dia_vencimiento": 20,
+      "limite": 1500000,
+      "costo_anual": 60000,
+      "cashback": {
+        "bencina": {"tasa": 0.04, "tope_mensual": 8000},
+        "default": {"tasa": 0.01}
+      }
+    }
+  ]
+}
