@@ -11,8 +11,9 @@ El valor de esta skill está en el contraste: un value investor estricto (Graham
 
 ## Paso 1 — Identificar la acción
 
-- Determina ticker, empresa, bolsa y moneda. Si el nombre es ambiguo (p. ej. "Santander", "YPF" en NYSE vs. BYMA), elige la cotización más probable y dilo; pregunta solo si es imposible decidir.
-- Si el usuario da contexto (horizonte, perfil de riesgo, si ya la tiene, precio de compra), úsalo en la recomendación final.
+- Determina ticker, empresa, bolsa, moneda y **sector**. Si el nombre es ambiguo (p. ej. "Santander", "YPF" en NYSE vs. BYMA), elige la cotización más probable y dilo; pregunta solo si es imposible decidir.
+- Si el usuario da contexto (horizonte, perfil de riesgo, si ya la tiene, precio de compra), úsalo en la recomendación final. Si no lo da, no preguntes: da una orientación genérica y aclara que lo es.
+- Si el sector es financiero, asegurador, utility, inmobiliario (REIT) o la empresa es claramente cíclica, lee la sección "Ajustes por sector" de `references/inversores.md` antes de aplicar criterios.
 
 ## Paso 2 — Reunir datos actuales
 
@@ -20,43 +21,94 @@ Los criterios de estos inversores son cuantitativos, así que necesitas datos re
 
 - **Precio y valoración:** precio actual, capitalización, P/E (actual y forward), P/B, EV/EBIT, EV/EBITDA, FCF yield, rentabilidad por dividendo, PEG.
 - **Calidad:** ROE, ROIC, márgenes bruto/operativo/neto y su estabilidad a 5–10 años.
-- **Crecimiento:** ventas, beneficio por acción y FCF a 5–10 años (CAGR); estimaciones de crecimiento.
+- **Crecimiento:** ventas, BPA y FCF a 5–10 años (CAGR); estimaciones de consenso a 3–5 años.
 - **Solidez:** deuda neta/EBITDA, deuda/patrimonio, ratio corriente, cobertura de intereses.
-- **Historial:** años consecutivos con beneficios y dividendos, recompras/dilución de acciones.
+- **Historial:** años consecutivos con beneficios y dividendos, recompras/dilución, compras o ventas de insiders.
+- **Referencias de mercado:** rendimiento del bono del Tesoro a 10 años y del bono corporativo AAA (para Graham y Greenblatt).
 - **Cualitativo:** modelo de negocio, ventajas competitivas (moat), dirección y su alineación con el accionista, riesgos regulatorios o del país, noticias recientes.
 
-Anota la **fecha** de los datos y la fuente. Si algún dato no está disponible, dilo y razona sin él en lugar de inventarlo — un número inventado invalida todo el análisis. Si no tienes acceso a datos actuales, avisa claramente que trabajas con tu conocimiento hasta tu fecha de corte y que el usuario debe verificar las cifras.
+### Reglas de calidad de datos
+
+Un número inventado o mal elegido invalida el análisis entero, porque todos los veredictos se apoyan en él. Por eso:
+
+- **Fecha y fuente:** anota la fecha del precio y de los estados financieros. Si las fuentes de precio discrepan, usa el cierre más reciente de la fuente más fiable (bolsa, informe oficial, Reuters/Bloomberg/WSJ/Yahoo Finance antes que blogs o agregadores) y menciona el rango.
+- **Jerarquía de fuentes:** informes de la empresa (10-K/10-Q, presentaciones) > prensa financiera seria > agregadores > blogs. Evita apoyarte en sitios de contenido generado automáticamente; si un dato solo aparece ahí, márcalo como no verificado.
+- **Noticias graves** (fraude, investigaciones, dimisiones, litigios, demandas regulatorias): confírmalas en al menos dos medios fiables antes de que pesen en un veredicto. Si solo hay una fuente, menciónalas como "no confirmado".
+- **Marca cada cifra** que no sea un dato publicado: `(est.)` si la calculaste tú, `(no verificado)` si viene de una fuente dudosa, `(conocimiento previo, verificar)` si sale de tu memoria y no de una búsqueda.
+- **Datos faltantes:** dilo y razona sin ellos. Si un criterio queda sin evaluar, márcalo "N/D" en lugar de forzarlo.
+- **Sin acceso a datos actuales:** avisa claramente que trabajas con tu conocimiento hasta tu fecha de corte y que el usuario debe verificar las cifras.
+
+### Convenciones de cálculo
+
+Para que el análisis sea consistente entre empresas y no dependa de elecciones arbitrarias:
+
+- **BPA:** usa el BPA GAAP/IFRS como base. Si hay extraordinarios relevantes (cargos legales, deterioros, beneficios fiscales puntuales), calcula también el ajustado, explica la diferencia y usa el ajustado solo donde el inversor lo haría (Lynch, Greenblatt). Graham siempre usa el GAAP medio.
+- **Crecimiento (g) para PEG y fórmula de Graham:** usa el **menor** entre el CAGR histórico del BPA a 5 años y el consenso de crecimiento a 3–5 años, con un tope de 20 %. Muestra los dos valores. Esto es deliberadamente conservador: los grandes inversores nunca pagan por un crecimiento que no esté razonablemente asegurado.
+- **Empresas cíclicas o con beneficios en máximos/mínimos** (semiconductores, materias primas, autos, energía, aerolíneas, o cuando el BPA actual está muy por encima o por debajo de su media a 5–10 años): calcula un **BPA normalizado** (media de 5–10 años o margen medio × ventas actuales) y úsalo para P/E, Graham y Greenblatt. Un P/E bajo sobre beneficios pico suele ser una trampa, como advertía Lynch.
+- **Valor intrínseco:** cuando des un "precio al que compraría", di con qué método lo obtuviste (número de Graham, múltiplo objetivo × BPA, FCF yield objetivo, DCF simple) para que el usuario pueda reproducirlo.
 
 ## Paso 3 — El análisis de cada inversor
 
 Lee `references/inversores.md` para conocer los criterios concretos, umbrales y preguntas clave de cada uno. Para **cada inversor** escribe una sección con:
 
 1. **Su filosofía en una frase.**
-2. **Criterios aplicados:** una tabla o lista que compare cada criterio con el dato real de la empresa, marcando ✅ cumple / ⚠️ parcial / ❌ no cumple.
+2. **Criterios aplicados:** una tabla que compare cada criterio con el dato real de la empresa, marcando ✅ cumple / ⚠️ parcial / ❌ no cumple / N/D sin dato o no aplica al sector.
 3. **Su razonamiento**, en primera persona y con su estilo (Buffett coloquial y con metáforas, Graham sobrio y matemático, Lynch práctico, Munger cortante con "invertir, siempre invertir"). Esto hace el análisis memorable, pero el contenido debe estar anclado en los datos, no en frases célebres genéricas.
-4. **Veredicto:** COMPRARÍA / COMPRARÍA A MENOR PRECIO / NO COMPRARÍA, con una puntuación de 1 a 10 y, cuando aplique, el precio al que sí compraría (p. ej. el número de Graham o el precio que da un margen de seguridad razonable).
+4. **Puntuación de 1 a 10** según la escala de abajo.
+5. **Veredicto**, uno de estos cuatro:
+   - **COMPRARÍA** — cumple sus criterios al precio actual.
+   - **COMPRARÍA A MENOR PRECIO: USD X** — le gusta el negocio, pero el precio no da margen; di el precio y el método.
+   - **COMPRARÍA SI…** — el obstáculo no es el precio sino algo pendiente (una investigación, un cambio de dirección, una regulación, que la caja confirme el beneficio). Di exactamente qué tendría que pasar.
+   - **NO COMPRARÍA** — falla criterios esenciales o está fuera de su círculo de competencia, y no hay precio ni evento razonable que lo cambie.
 
 Sé honesto con el encaje: si la empresa está fuera del "círculo de competencia" de alguien (p. ej. una biotech de fase clínica para Buffett), ese es el veredicto, explicado.
 
-## Paso 4 — Síntesis y recomendación
+### Escala de puntuación (igual para todos los inversores)
 
-Termina con:
+La nota mide **cuánto encaja la acción, al precio de hoy, con los criterios de ese inversor**:
+
+| Nota | Significado |
+|---|---|
+| 9–10 | Encaje ejemplar: cumple prácticamente todos sus criterios con margen. Una de sus mejores ideas posibles. |
+| 7–8 | Buen encaje: cumple los criterios esenciales; algún ⚠️ menor. Compraría hoy. |
+| 5–6 | Encaje parcial: le gusta el negocio o el precio, no ambos; o hay una duda importante sin resolver. |
+| 3–4 | Encaje débil: falla varios criterios esenciales. |
+| 1–2 | Opuesto a su filosofía. |
+
+Coherencia: un COMPRARÍA va con 7+, y un NO COMPRARÍA con 4 o menos. Si tu intuición pide otra cosa, revisa la tabla de criterios.
+
+## Paso 4 — Síntesis y recomendación
 
 ### Tabla resumen del comité
 | Inversor | Enfoque | Puntuación | Veredicto |
 
+Añade una fila final con la **nota media** y el **recuento de votos** (ver regla abajo).
+
 ### Dónde coinciden y dónde discrepan
 Explica qué revela el desacuerdo (p. ej. "calidad excelente pero cara": los de calidad compran, los de valor esperan).
 
-### Recomendación final
-Una de estas cinco, en negrita:
-- **COMPRAR** — mayoría a favor, valoración razonable, sin banderas rojas graves.
-- **ACUMULAR GRADUALMENTE** — buena empresa, precio justo; entrar por tramos.
-- **ESPERAR / VIGILAR** — buena empresa pero cara, o dudas que pueden aclararse; da un precio o evento que cambiaría la recomendación.
-- **NO COMPRAR** — fallos de calidad, solidez o valoración que la mayoría no acepta.
-- **EVITAR / VENDER** (si ya la tiene) — riesgos serios de pérdida permanente de capital.
+### Regla para la recomendación final
 
-Acompáñala de: zona de precio de entrada razonable, 3 principales motivos a favor, 3 principales riesgos, qué vigilar (catalizadores o señales para revisar la tesis) y, si el usuario dio su contexto, cómo encaja con él (tamaño de posición orientativo, horizonte).
+Calcula los votos así: COMPRARÍA = 1; COMPRARÍA A MENOR PRECIO o COMPRARÍA SI = 0,5; NO COMPRARÍA = 0. Con 8 inversores el máximo es 8. Luego aplica la primera fila que encaje:
+
+| Recomendación | Condición |
+|---|---|
+| **EVITAR / VENDER** | Hay un riesgo serio y confirmado de pérdida permanente de capital (fraude probado, quiebra probable, destrucción del negocio), sea cual sea la votación. |
+| **COMPRAR** | Votos ≥ 5,5 **y** nota media ≥ 7 **y** ninguna bandera roja grave sin resolver. |
+| **ACUMULAR GRADUALMENTE** | Votos ≥ 4,5 **y** nota media ≥ 6, sin banderas rojas graves sin resolver. |
+| **ESPERAR / VIGILAR** | Votos ≥ 3 **y** nota media ≥ 4,5, o el resultado depende de un evento pendiente (mayoría de COMPRARÍA SI). |
+| **NO COMPRAR** | El resto. |
+
+Si tu juicio te lleva a apartarte de la regla, puedes hacerlo, pero explica por qué en una frase. La regla está para que dos análisis de la misma empresa lleguen a la misma conclusión, no para impedir el criterio.
+
+### Contenido de la recomendación
+
+Acompáñala de:
+- **Zona de precio de entrada** razonable (y de qué veredictos sale).
+- **Qué la cambiaría:** el precio o evento que la subiría un escalón y el que la bajaría.
+- **3 principales motivos a favor** y **3 principales riesgos**.
+- **Qué vigilar:** catalizadores, fechas (resultados, decisiones regulatorias) o señales para revisar la tesis.
+- **Encaje con el usuario:** si dio su contexto, tamaño de posición orientativo y horizonte; si no, una orientación genérica marcada como tal.
 
 La recomendación debe seguir lógicamente del análisis. No suavices un veredicto negativo ni infles uno positivo: la utilidad para el usuario está en la franqueza.
 
@@ -66,7 +118,7 @@ Cierra con una línea breve: es un análisis educativo basado en los principios 
 ## Formato
 
 - Responde en el idioma del usuario (por defecto, español).
-- Encabezado inicial: empresa, ticker, precio, fecha de los datos y un resumen de 2–3 líneas con la recomendación (el usuario debe ver la conclusión sin scrollear).
-- Luego un bloque de "Datos clave" compacto, las ocho secciones de inversores, y la síntesis.
-- Si el usuario pide una versión rápida, reduce cada inversor a 2–3 líneas + veredicto, pero mantén la tabla resumen y la recomendación.
-- Si el usuario pide un subconjunto de inversores o añadir otro (p. ej. Dalio, Ackman, Cathie Wood), adáptate: hay criterios de inversores opcionales al final de `references/inversores.md`.
+- **Encabezado:** empresa, ticker, sector, precio con fecha, y un resumen de 2–3 líneas con la recomendación. El usuario debe ver la conclusión sin hacer scroll.
+- Luego un bloque compacto de **Datos clave** (con las marcas de verificación), las ocho secciones de inversores, la síntesis y, al final, una nota breve de **Limitaciones de datos** si las hubo.
+- Si el usuario pide una versión rápida, reduce cada inversor a 2–3 líneas con nota y veredicto, pero mantén la tabla resumen, la regla de votos y la recomendación.
+- Si el usuario pide un subconjunto de inversores o añadir otro (p. ej. Dalio, Ackman, Cathie Wood), adáptate: hay criterios opcionales al final de `references/inversores.md`. Con un comité distinto de 8, escala los umbrales de votos proporcionalmente.

@@ -1,6 +1,6 @@
 # Criterios de los inversores legendarios
 
-Índice: 1. Graham · 2. Buffett · 3. Munger · 4. Fisher · 5. Lynch · 6. Greenblatt · 7. Templeton · 8. Terry Smith · Opcionales (Dalio, Ackman, Cathie Wood, Klarman)
+Índice: 1. Graham · 2. Buffett · 3. Munger · 4. Fisher · 5. Lynch · 6. Greenblatt · 7. Templeton · 8. Terry Smith · Ajustes por sector · Opcionales (Dalio, Ackman, Cathie Wood, Klarman)
 
 Los umbrales son orientativos: provienen de los escritos de cada inversor, pero adaptados al mercado actual. Aplícalos con criterio y explica cuándo un umbral clásico no encaja (p. ej. los P/B de Graham en empresas de software con pocos activos tangibles).
 
@@ -153,6 +153,41 @@ Cada categoría tiene expectativas y riesgos distintos; dilo explícitamente.
 - Evita: empresas con mucho apalancamiento, cíclicas puras, bancos, aerolíneas, autos, utilities.
 
 **Pregunta clave:** ¿es esta empresa una máquina de componer capital?
+
+---
+
+## Ajustes por sector
+
+Algunos criterios clásicos no tienen sentido en ciertos sectores. Cuando sustituyas un criterio, dilo en la tabla del inversor ("N/D — no aplica a aseguradoras; se usa X en su lugar"). Sigue puntuando a todos los inversores: la nota mide el encaje con su filosofía, y que un inversor evitara un sector (Smith con bancos, Greenblatt con financieras) es en sí información útil, normalmente una nota baja explicada.
+
+**Bancos y financieras**
+- Sin ratio corriente, margen bruto ni EV/EBIT: no se aplican.
+- Usa P/B o P/TBV (valor tangible), ROE y ROTE (objetivo > 12–15 %), CET1 o capital regulatorio, ratio de eficiencia, morosidad y cobertura.
+- Graham: P/B ≤ 1,2 y P/E ≤ 10–12 son la versión razonable para bancos.
+- Greenblatt: su fórmula los excluye; nota baja salvo que el usuario insista en evaluarla con ROE / P/E.
+
+**Aseguradoras y gestoras de salud (p. ej. UNH, aseguradoras de vida o de daños)**
+- Sin ratio corriente ni margen bruto.
+- Usa ROE, ratio combinado (< 100 % en daños) o ratio de coste médico (MCR) estable, margen operativo, crecimiento de primas o afiliados, float, solvencia y calidad de las reservas.
+- Terry Smith: sustituye margen bruto > 50 % por estabilidad del margen operativo y conversión de caja.
+- Greenblatt: si una parte importante del negocio no es aseguradora (servicios, tecnología), puede aplicarse a esa parte con cautela; dilo.
+
+**Utilities y telecos reguladas**
+- Deuda alta es normal: usa deuda neta/EBITDA frente al sector (< 5–6x) y calificación crediticia.
+- Valora la base de activos regulada, la rentabilidad permitida y la cobertura del dividendo con FCF.
+- Fisher y Smith suelen dar notas bajas por crecimiento limitado e intensidad de capital; es coherente.
+
+**Inmobiliarias (REIT)**
+- Usa FFO/AFFO en vez de BPA, P/FFO en vez de P/E, NAV en vez de valor contable, y LTV para la deuda.
+
+**Cíclicas** (semiconductores, materias primas, energía, autos, acero, química, aerolíneas, navieras)
+- Usa beneficio normalizado (ver SKILL.md), no el del año pico ni el del valle.
+- Lynch: el P/E bajo suele marcar el pico del ciclo y el P/E alto el valle; dilo explícitamente.
+- Templeton: el mejor momento de compra es el pesimismo del valle del ciclo.
+
+**Empresas en pérdidas o crecimiento temprano**
+- Graham y Greenblatt: no aplican (sin beneficio); nota baja explicada.
+- Usa EV/ventas, margen bruto, crecimiento de ventas, caja frente a quema de caja (meses de pista) y trayectoria hacia la rentabilidad.
 
 ---
 
