@@ -31,7 +31,8 @@ Los criterios de estos inversores son cuantitativos, así que necesitas datos re
 
 Un número inventado o mal elegido invalida el análisis entero, porque todos los veredictos se apoyan en él. Por eso:
 
-- **Fecha y fuente:** anota la fecha del precio y de los estados financieros. Si las fuentes de precio discrepan, usa el cierre más reciente de la fuente más fiable (bolsa, informe oficial, Reuters/Bloomberg/WSJ/Yahoo Finance antes que blogs o agregadores) y menciona el rango.
+- **Fecha y fuente:** anota la fecha del precio y de los estados financieros. Si las fuentes de precio discrepan, usa el cierre más reciente de la fuente más fiable (bolsa, informe oficial, Reuters/Bloomberg/WSJ/Yahoo Finance antes que blogs o agregadores) y menciona el rango. Un cierre de hasta 5 sesiones de antigüedad es aceptable; si es más antiguo, avísalo en el encabezado.
+- **Cambios de capital pendientes** (splits, contrasplits, dividendos en acciones, nuevas clases de acciones): avísalo en el encabezado, indica la fecha y el factor, y aclara que las cifras por acción del informe son anteriores al cambio.
 - **Jerarquía de fuentes:** informes de la empresa (10-K/10-Q, presentaciones) > prensa financiera seria > agregadores > blogs. Evita apoyarte en sitios de contenido generado automáticamente; si un dato solo aparece ahí, márcalo como no verificado.
 - **Noticias graves** (fraude, investigaciones, dimisiones, litigios, demandas regulatorias): confírmalas en al menos dos medios fiables antes de que pesen en un veredicto. Si solo hay una fuente, menciónalas como "no confirmado".
 - **Marca cada cifra** que no sea un dato publicado: `(est.)` si la calculaste tú, `(no verificado)` si viene de una fuente dudosa, `(conocimiento previo, verificar)` si sale de tu memoria y no de una búsqueda.
@@ -42,9 +43,15 @@ Un número inventado o mal elegido invalida el análisis entero, porque todos lo
 
 Para que el análisis sea consistente entre empresas y no dependa de elecciones arbitrarias:
 
-- **BPA:** usa el BPA GAAP/IFRS como base. Si hay extraordinarios relevantes (cargos legales, deterioros, beneficios fiscales puntuales), calcula también el ajustado, explica la diferencia y usa el ajustado solo donde el inversor lo haría (Lynch, Greenblatt). Graham siempre usa el GAAP medio.
+- **BPA:** usa el BPA GAAP/IFRS como base. Si hay extraordinarios relevantes (cargos legales, deterioros, beneficios fiscales puntuales, ganancias por participaciones en otras empresas), calcula también el ajustado, explica la diferencia y usa el ajustado solo donde el inversor lo haría (Lynch, Greenblatt). Si la empresa cambió la definición de su BPA ajustado dentro del periodo, avísalo.
+- **Graham usa la media de BPA GAAP de los 3 últimos ejercicios fiscales cerrados** (sin los últimos 12 meses). Para su veredicto manda el **número de Graham** junto con los criterios del inversor defensivo; la fórmula revisada V = BPA × (8,5 + 2g) × 4,4 / Y es solo una referencia, porque es muy sensible a g.
 - **Crecimiento (g) para PEG y fórmula de Graham:** usa el **menor** entre el CAGR histórico del BPA a 5 años y el consenso de crecimiento a 3–5 años, con un tope de 20 %. Muestra los dos valores. Esto es deliberadamente conservador: los grandes inversores nunca pagan por un crecimiento que no esté razonablemente asegurado.
-- **Empresas cíclicas o con beneficios en máximos/mínimos** (semiconductores, materias primas, autos, energía, aerolíneas, o cuando el BPA actual está muy por encima o por debajo de su media a 5–10 años): calcula un **BPA normalizado** (media de 5–10 años o margen medio × ventas actuales) y úsalo para P/E, Graham y Greenblatt. Un P/E bajo sobre beneficios pico suele ser una trampa, como advertía Lynch.
+  - Si no encuentras el consenso a 3–5 años, usa el de 1–2 años y márcalo como aproximación.
+  - Si g sale **≤ 0** (p. ej. una empresa en recuperación cuyo BPA cayó), el PEG es N/D, la fórmula de Graham usa g = 0, y Lynch evalúa a la empresa como "turnaround" con el BPA esperado de recuperación, marcado como estimación.
+- **Cuándo normalizar el BPA:** si la empresa es de un sector cíclico (semiconductores, materias primas, autos, energía, acero, química, aerolíneas, navieras) **o** su BPA actual se aparta más de un ±30 % de su media a 5 años. Usa el BPA normalizado para P/E, Graham, Lynch y Greenblatt; un P/E bajo sobre beneficios pico suele ser una trampa, como advertía Lynch.
+  - **Método:** si las ventas no han cambiado mucho, media del BPA a 5–10 años. Si las ventas se han multiplicado (más de ×2 en 5 años), no uses la media simple del BPA, porque infravalora un negocio que ha crecido de verdad: usa el margen neto medio del ciclo × las ventas actuales y explica la elección.
+- **Beneficio frente a caja:** si el FCF es menos del 50 % del beneficio neto, o el capex supera el 25 % de las ventas (p. ej. grandes inversiones en IA o en plantas), señálalo en Datos clave. Buffett y Terry Smith deben usar entonces owner earnings / FCF como métrica principal, porque el beneficio contable sobrestima lo que la empresa genera para el accionista.
+- **Enterprise value:** excluye de la caja la que no esté disponible (caja regulada de aseguradoras y bancos, caja atrapada en el extranjero) y las participaciones en otras empresas, salvo que sean líquidas y no estratégicas. Dilo cuando lo hagas.
 - **Valor intrínseco:** cuando des un "precio al que compraría", di con qué método lo obtuviste (número de Graham, múltiplo objetivo × BPA, FCF yield objetivo, DCF simple) para que el usuario pueda reproducirlo.
 
 ## Paso 3 — El análisis de cada inversor
@@ -75,7 +82,12 @@ La nota mide **cuánto encaja la acción, al precio de hoy, con los criterios de
 | 3–4 | Encaje débil: falla varios criterios esenciales. |
 | 1–2 | Opuesto a su filosofía. |
 
-Coherencia: un COMPRARÍA va con 7+, y un NO COMPRARÍA con 4 o menos. Si tu intuición pide otra cosa, revisa la tabla de criterios.
+Coherencia entre nota y veredicto:
+- COMPRARÍA → 7 o más.
+- COMPRARÍA A MENOR PRECIO o COMPRARÍA SI → 4 a 6.
+- NO COMPRARÍA → 4 o menos.
+
+**Tope de descuento:** si el precio al que compraría está más de un 35 % por debajo del precio actual, el veredicto es NO COMPRARÍA (con ese precio mencionado como referencia). Un descuento tan grande no es una espera razonable sino un desacuerdo de fondo, y contarlo como medio voto inflaría la recomendación.
 
 ## Paso 4 — Síntesis y recomendación
 
@@ -99,6 +111,8 @@ Calcula los votos así: COMPRARÍA = 1; COMPRARÍA A MENOR PRECIO o COMPRARÍA S
 | **ESPERAR / VIGILAR** | Votos ≥ 3 **y** nota media ≥ 4,5, o el resultado depende de un evento pendiente (mayoría de COMPRARÍA SI). |
 | **NO COMPRAR** | El resto. |
 
+**Bandera roja grave** (bloquea COMPRAR y ACUMULAR mientras no se resuelva): debilidad material en el control interno, reexpresión de cuentas, investigación abierta de un regulador o fiscal sobre la contabilidad o la información a inversores, cargos penales contra la empresa o su dirección, dudas sobre la integridad o continuidad de la dirección, incumplimiento de condiciones de deuda o dudas sobre la continuidad del negocio. **No es grave por sí sola:** una demanda civil cuantificada y asumible, una investigación sectorial que no apunta a la empresa, o un cambio regulatorio ya conocido y en el precio. Si el resultado queda a un voto de cambiar de recomendación, dilo.
+
 Si tu juicio te lleva a apartarte de la regla, puedes hacerlo, pero explica por qué en una frase. La regla está para que dos análisis de la misma empresa lleguen a la misma conclusión, no para impedir el criterio.
 
 ### Contenido de la recomendación
@@ -108,7 +122,7 @@ Acompáñala de:
 - **Qué la cambiaría:** el precio o evento que la subiría un escalón y el que la bajaría.
 - **3 principales motivos a favor** y **3 principales riesgos**.
 - **Qué vigilar:** catalizadores, fechas (resultados, decisiones regulatorias) o señales para revisar la tesis.
-- **Encaje con el usuario:** si dio su contexto, tamaño de posición orientativo y horizonte; si no, una orientación genérica marcada como tal.
+- **Encaje con el usuario:** si dio su contexto, tamaño de posición orientativo y horizonte; si no, una orientación genérica marcada como tal (por ejemplo, no más del 3–5 % de la cartera en una sola acción, menos si hay banderas rojas).
 
 La recomendación debe seguir lógicamente del análisis. No suavices un veredicto negativo ni infles uno positivo: la utilidad para el usuario está en la franqueza.
 
