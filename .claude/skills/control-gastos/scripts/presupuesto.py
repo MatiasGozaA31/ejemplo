@@ -242,6 +242,10 @@ def flujo(perfil, mes=None):
     comp = fijos + conocida
     print(f"Compromisos ({comp/ing:.0%}):        {fmt(comp, mon)}")
     print(f"Disponible tras compromisos: {fmt(ing-comp, mon)}")
+    prestado = sum(x["monto"] for x in perfil.get("por_cobrar", []) if x.get("mes") == mes and not x.get("devuelto"))
+    if prestado:
+        print(f"Prestado, por cobrar (sale de caja, no es gasto): {fmt(prestado, mon)}")
+    comp += prestado
     print(f"Variables: {fmt(v_min, mon)} a {fmt(v_max, mon)}   Ahorro: {fmt(a_min, mon)} a {fmt(a_max, mon)}")
     print(f"Escenario holgado (variables y ahorro al mínimo): sobran {fmt(ing-comp-v_min-a_min, mon)}")
     print(f"Escenario exigente (variables y ahorro al máximo): sobran {fmt(ing-comp-v_max-a_max, mon)}")
