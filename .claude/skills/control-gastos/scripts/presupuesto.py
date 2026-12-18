@@ -32,7 +32,10 @@ def fmt(x, mon):
 
 def ingreso_de(perfil, mes=None):
     """Ingreso del mes si hay uno específico (p. ej. sueldo distinto o adelantado); si no, el base."""
-    return perfil.get("ingreso_por_mes", {}).get(mes, perfil["ingreso_mensual"]) if mes else perfil["ingreso_mensual"]
+    base = perfil.get("ingreso_por_mes", {}).get(mes, perfil["ingreso_mensual"]) if mes else perfil["ingreso_mensual"]
+    # Préstamos devueltos suman al ingreso del mes en que se recuperan (mes_devolucion).
+    return base + sum(x["monto"] for x in perfil.get("por_cobrar", [])
+                      if mes and x.get("devuelto") and x.get("mes_devolucion", x.get("mes")) == mes)
 
 
 def fijos_de(perfil, mes=None):
@@ -242,7 +245,7 @@ def flujo(perfil, mes=None):
     comp = fijos + conocida
     print(f"Compromisos ({comp/ing:.0%}):        {fmt(comp, mon)}")
     print(f"Disponible tras compromisos: {fmt(ing-comp, mon)}")
-    prestado = sum(x["monto"] for x in perfil.get("por_cobrar", []) if x.get("mes") == mes and not x.get("devuelto"))
+    prestado = sum(x["monto"] for x in perfil.get("por_cobrar", []) if x.get("mes") == mes)
     if prestado:
         print(f"Prestado, por cobrar (sale de caja, no es gasto): {fmt(prestado, mon)}")
     comp += prestado
