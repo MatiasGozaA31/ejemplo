@@ -253,6 +253,12 @@ def flujo(perfil, mes=None):
     print(f"Escenario holgado (variables y ahorro al mínimo): sobran {fmt(ing-comp-v_min-a_min, mon)}")
     print(f"Escenario exigente (variables y ahorro al máximo): sobran {fmt(ing-comp-v_max-a_max, mon)}")
     print(f"Máximo ahorro posible con variables al máximo: {fmt(ing-comp-v_max, mon)}")
+    hecho = sum(x["monto"] for x in perfil.get("ahorro_realizado", []) if x.get("mes") == mes)
+    if hecho:
+        dest = ", ".join(sorted({x.get("destino", "") for x in perfil["ahorro_realizado"] if x.get("mes") == mes}))
+        print(f"Ahorro/inversión ya hecho: {fmt(hecho, mon)} ({dest})")
+        print(f"  falta para el mínimo: {fmt(max(0, a_min-hecho), mon)}   falta para el máximo: {fmt(max(0, a_max-hecho), mon)}")
+        print(f"  libre hoy tras ese ahorro (antes de variables): {fmt(ing-comp-hecho, mon)}")
 
 
 def main():
