@@ -30,6 +30,11 @@ def fmt(x, mon):
     return f"{mon} {x:,.0f}".replace(",", ".")
 
 
+def ingreso_de(perfil, mes=None):
+    """Ingreso del mes si hay uno específico (p. ej. sueldo distinto o adelantado); si no, el base."""
+    return perfil.get("ingreso_por_mes", {}).get(mes, perfil["ingreso_mensual"]) if mes else perfil["ingreso_mensual"]
+
+
 def vmax(v):
     return v["max"] if isinstance(v, dict) else v
 
@@ -83,7 +88,7 @@ class Topes:
 
 def resumen(perfil, gastos, mes):
     mon = perfil.get("moneda", "")
-    ingreso = perfil["ingreso_mensual"]
+    ingreso = ingreso_de(perfil, mes)
     fijos_plan = sum(g["monto"] for g in perfil.get("gastos_fijos", []))
     pres = perfil.get("presupuesto_variable", {})
     delmes = sorted((g for g in gastos if g["fecha"].startswith(mes)), key=lambda g: g["fecha"])
@@ -197,10 +202,10 @@ def estrategia(perfil):
             print(f"  {t['nombre']:<22}cierre día {dc} -> comprar el día {dc % 31 + 1}; vence día {dv}")
 
 
-def flujo(perfil):
+def flujo(perfil, mes=None):
     """Caja del mes: ingreso - fijos - deuda de tarjetas - variables - ahorro (escenario holgado y ajustado)."""
     mon = perfil.get("moneda", "")
-    ing = perfil["ingreso_mensual"]
+    ing = ingreso_de(perfil, mes)
     fijos = sum(g["monto"] for g in perfil.get("gastos_fijos", []))
     deudas = perfil.get("deuda_tarjetas_proximo_mes", [])
     conocida = sum(d["monto"] for d in deudas if d.get("monto") is not None)
@@ -209,7 +214,7 @@ def flujo(perfil):
     v_min, v_max = sum(vmin(x) for x in var.values()), sum(vmax(x) for x in var.values())
     ah = perfil.get("ahorro_mensual", 0)
     a_min, a_max = vmin(ah), vmax(ah)
-    print("== Flujo de caja mensual ==")
+    print(f"== Flujo de caja {mes or 'mensual'} ==")
     print(f"Ingreso:                    {fmt(ing, mon)}")
     for g in perfil.get("gastos_fijos", []):
         print(f"  fijo  {g['nombre']:<24}{fmt(g['monto'], mon):>16}")
@@ -236,12 +241,14 @@ def main():
         s.add_argument("--datos", default="datos-gastos")
         if n == "resumen":
             s.add_argument("--mes", required=True, help="AAAA-MM")
+        elif n == "flujo":
+            s.add_argument("--mes", help="AAAA-MM (usa el ingreso específico de ese mes si existe)")
     a = p.parse_args()
     perfil, gastos = cargar(a.datos)
     if a.cmd == "resumen":
         resumen(perfil, gastos, a.mes)
     elif a.cmd == "flujo":
-        flujo(perfil)
+        flujo(perfil, a.mes)
     else:
         estrategia(perfil)
 
