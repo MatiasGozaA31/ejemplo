@@ -41,6 +41,14 @@ def fijos_de(perfil, mes=None):
     return [dict(g, monto=aj.get(g["nombre"], g["monto"])) for g in perfil.get("gastos_fijos", [])]
 
 
+def variables_de(perfil, mes=None):
+    """Presupuesto variable del mes, con ajustes_por_mes[mes].presupuesto_variable encima del base."""
+    base = dict(perfil.get("presupuesto_variable", {}))
+    if mes:
+        base.update(perfil.get("ajustes_por_mes", {}).get(mes, {}).get("presupuesto_variable", {}))
+    return base
+
+
 def vmax(v):
     return v["max"] if isinstance(v, dict) else v
 
@@ -96,7 +104,7 @@ def resumen(perfil, gastos, mes):
     mon = perfil.get("moneda", "")
     ingreso = ingreso_de(perfil, mes)
     fijos_plan = sum(g["monto"] for g in fijos_de(perfil, mes))
-    pres = perfil.get("presupuesto_variable", {})
+    pres = variables_de(perfil, mes)
     delmes = sorted((g for g in gastos if g["fecha"].startswith(mes)), key=lambda g: g["fecha"])
     if not delmes:
         print(f"Sin gastos registrados en {mes}.")
@@ -217,7 +225,7 @@ def flujo(perfil, mes=None):
     deudas = perfil.get("deuda_tarjetas_proximo_mes", [])
     conocida = sum(d["monto"] for d in deudas if d.get("monto") is not None)
     faltan = [d["tarjeta"] for d in deudas if d.get("monto") is None]
-    var = perfil.get("presupuesto_variable", {})
+    var = variables_de(perfil, mes)
     v_min, v_max = sum(vmin(x) for x in var.values()), sum(vmax(x) for x in var.values())
     ah = perfil.get("ahorro_mensual", 0)
     a_min, a_max = vmin(ah), vmax(ah)
