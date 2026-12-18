@@ -30,6 +30,14 @@ def fmt(x, mon):
     return f"{mon} {x:,.0f}".replace(",", ".")
 
 
+def vmax(v):
+    return v["max"] if isinstance(v, dict) else v
+
+
+def vmin(v):
+    return v["min"] if isinstance(v, dict) else v
+
+
 def regla(tarjeta, cat):
     cb = tarjeta.get("cashback", {})
     if cat in cb:
@@ -92,7 +100,10 @@ def resumen(perfil, gastos, mes):
     var = real_tipo["variable"]
     total = fijos + var
     ahorro = ingreso - total
-    meta = ingreso * perfil.get("meta_ahorro_pct", 0) / 100
+    if "ahorro_mensual" in perfil:
+        meta = vmin(perfil["ahorro_mensual"])
+    else:
+        meta = ingreso * perfil.get("meta_ahorro_pct", 0) / 100
 
     print(f"== Resumen {mes} ==")
     print(f"Ingreso:            {fmt(ingreso, mon)}")
@@ -105,7 +116,7 @@ def resumen(perfil, gastos, mes):
     for cat in sorted(set(pres) | {c for c, v in real_cat.items()
                                    if any(g["categoria"] == c and g.get("tipo") != "fijo" for g in delmes)}):
         r = sum(g["monto"] for g in delmes if g["categoria"] == cat and g.get("tipo", "variable") != "fijo")
-        p = pres.get(cat)
+        p = vmax(pres.get(cat)) if pres.get(cat) is not None else None
         if p:
             pct = r / p
             marca = "EXCEDIDO" if pct > 1 else ("cerca del límite" if pct >= 0.8 else "")
@@ -141,7 +152,7 @@ def estrategia(perfil):
         if g.get("pagable_con_tarjeta"):
             gasto[g.get("categoria", g["nombre"])] += g["monto"]
     for cat, m in perfil.get("presupuesto_variable", {}).items():
-        gasto[cat] += m
+        gasto[cat] += vmax(m)
 
     topes = Topes()
     resto = dict(gasto)
@@ -173,7 +184,7 @@ def estrategia(perfil):
     neto_total = 0.0
     for t in tarjetas:
         m = cashback[t["nombre"]]
-        costo = t.get("costo_anual", 0)
+        costo = t.get("costo_anual") or 0
         neto = m * 12 - costo
         neto_total += neto
         aviso = "  <- no se justifica" if neto <= 0 and any(a[1] == t["nombre"] for a in asign) else ""
@@ -186,17 +197,53 @@ def estrategia(perfil):
             print(f"  {t['nombre']:<22}cierre día {dc} -> comprar el día {dc % 31 + 1}; vence día {dv}")
 
 
+def flujo(perfil):
+    """Caja del mes: ingreso - fijos - deuda de tarjetas - variables - ahorro (escenario holgado y ajustado)."""
+    mon = perfil.get("moneda", "")
+    ing = perfil["ingreso_mensual"]
+    fijos = sum(g["monto"] for g in perfil.get("gastos_fijos", []))
+    deudas = perfil.get("deuda_tarjetas_proximo_mes", [])
+    conocida = sum(d["monto"] for d in deudas if d.get("monto") is not None)
+    faltan = [d["tarjeta"] for d in deudas if d.get("monto") is None]
+    var = perfil.get("presupuesto_variable", {})
+    v_min, v_max = sum(vmin(x) for x in var.values()), sum(vmax(x) for x in var.values())
+    ah = perfil.get("ahorro_mensual", 0)
+    a_min, a_max = vmin(ah), vmax(ah)
+    print("== Flujo de caja mensual ==")
+    print(f"Ingreso:                    {fmt(ing, mon)}")
+    for g in perfil.get("gastos_fijos", []):
+        print(f"  fijo  {g['nombre']:<24}{fmt(g['monto'], mon):>16}")
+    print(f"Fijos ({fijos/ing:.0%}):             {fmt(fijos, mon)}")
+    for d in deudas:
+        m = fmt(d["monto"], mon) if d.get("monto") is not None else "SIN DATO"
+        print(f"  deuda tarjeta {d['tarjeta']:<18}{m:>16}")
+    print(f"Deuda tarjetas ({conocida/ing:.0%}):     {fmt(conocida, mon)}"
+          + (f"  (falta: {', '.join(faltan)})" if faltan else ""))
+    comp = fijos + conocida
+    print(f"Compromisos ({comp/ing:.0%}):        {fmt(comp, mon)}")
+    print(f"Disponible tras compromisos: {fmt(ing-comp, mon)}")
+    print(f"Variables: {fmt(v_min, mon)} a {fmt(v_max, mon)}   Ahorro: {fmt(a_min, mon)} a {fmt(a_max, mon)}")
+    print(f"Escenario holgado (variables y ahorro al mínimo): sobran {fmt(ing-comp-v_min-a_min, mon)}")
+    print(f"Escenario exigente (variables y ahorro al máximo): sobran {fmt(ing-comp-v_max-a_max, mon)}")
+    print(f"Máximo ahorro posible con variables al máximo: {fmt(ing-comp-v_max, mon)}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    for n in ("resumen", "estrategia"):
+    for n in ("resumen", "estrategia", "flujo"):
         s = sub.add_parser(n)
         s.add_argument("--datos", default="datos-gastos")
         if n == "resumen":
             s.add_argument("--mes", required=True, help="AAAA-MM")
     a = p.parse_args()
     perfil, gastos = cargar(a.datos)
-    resumen(perfil, gastos, a.mes) if a.cmd == "resumen" else estrategia(perfil)
+    if a.cmd == "resumen":
+        resumen(perfil, gastos, a.mes)
+    elif a.cmd == "flujo":
+        flujo(perfil)
+    else:
+        estrategia(perfil)
 
 
 if __name__ == "__main__":
